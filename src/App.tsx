@@ -21,9 +21,8 @@ const queryClient = new QueryClient();
 const App = () => (
   <QueryClientProvider client={queryClient}>
     <TooltipProvider>
-    <TooltipProvider>
       <Toaster />
-      <Sonner />
+      <Sonner position="top-right"/>
       <BrowserRouter>
         <Routes>
           <Route path="/login" element={<Login />} />
@@ -41,7 +40,6 @@ const App = () => (
           </Route>
         </Routes>
       </BrowserRouter>
-    </TooltipProvider>
     </TooltipProvider>
   </QueryClientProvider>
 );

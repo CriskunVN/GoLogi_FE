@@ -1,29 +1,45 @@
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { useState } from "react";
 import { Eye, EyeOff, Loader2, Package } from "lucide-react";
 import WarehouseBackground from "@/components/WarehouseBackground";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
-
 import { useAuthStore } from "@/store/useAuthStore";
+import { toast } from "sonner";
 
 const Login = () => {
+  const navigate = useNavigate();
   const { login } = useAuthStore();
+  const [error, setError] = useState('');
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setIsLoading(true);
-    // Simulate login delay and API call
-    await new Promise((resolve) => setTimeout(resolve, 2000));
-    
-    // Mock user data
-    login("mock-token", "mock-refresh-token", { id: "1", email: "m@example.com", name: "User" });
-    
-    setIsLoading(false);
+    setError("");
+
+    // login
+    try {
+    await login(email, password);
+    toast.success("Đăng nhập thành công");
+    navigate('/');
+
+    } catch (err: any) {
+      console.log(err);
+      setError(err.response?.data?.message || "Không thấy thông tin");
+      setPassword('');  
+    }
+    finally {
+      setIsLoading(false);
+    }
+
+
+
   };
 
   return (
@@ -47,12 +63,23 @@ const Login = () => {
           </CardHeader>
           <form onSubmit={handleSubmit}>
             <CardContent className="space-y-4">
+              {
+              
+              error && (
+                <div className="bg-red-500/10 border border-red-500/50 text-red-400 text-sm rounded-md p-3">
+                  {error}
+                </div>
+              )
+              
+              }
               <div className="space-y-2">
                 <Label htmlFor="email" className="text-zinc-200">Email</Label>
                 <Input
                   id="email"
                   type="email"
                   placeholder="m@example.com"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
                   required
                   className="bg-white/5 border-white/10 text-white placeholder:text-zinc-500 focus-visible:ring-primary/50"
                 />
@@ -71,6 +98,8 @@ const Login = () => {
                   <Input
                     id="password"
                     type={showPassword ? "text" : "password"}
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
                     required
                     className="bg-white/5 border-white/10 text-white placeholder:text-zinc-500 focus-visible:ring-primary/50 pr-10"
                   />

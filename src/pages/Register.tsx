@@ -1,37 +1,46 @@
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { useState } from "react";
 import { Eye, EyeOff, Loader2, Package } from "lucide-react";
 import WarehouseBackground from "@/components/WarehouseBackground";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
-
+import { toast } from "sonner";
 import { useAuthStore } from "@/store/useAuthStore";
 
 const Register = () => {
-  const { login } = useAuthStore();
+  const {register} = useAuthStore();
+  const navigate = useNavigate();
+  const [error, setError] = useState('');
+  const [fullName , setFullName] = useState('');
+  const [email , setEmail] = useState('');
+  const [password , setPassword] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setIsLoading(true);
-    // Simulate registration delay
-    await new Promise((resolve) => setTimeout(resolve, 2000));
-    
-    // Mock user data and auto-login
-    login("mock-token", "mock-refresh-token", { id: "1", email: "m@example.com", name: "User" });
+    try {
+      await register(fullName, email, password);
+      toast.success("Đăng ký thành công | Chào mừng đến với WMS 👋");
+      navigate('/');
+    } catch (err: any) {
+      console.log(err);
+      setError(err.response?.data?.message || "Không thấy thông tin");
+      setPassword('');
+    }
     
     setIsLoading(false);
   };
 
   return (
     <div className="min-h-screen flex items-center justify-center relative overflow-hidden">
-      {/* Full screen background */}
+      {/* Background */}
       <WarehouseBackground className="fixed inset-0" />
       
-      {/* Centered Glassmorphism Card */}
+      {/* Register Card */}
       <div className="w-full max-w-md z-10 p-4">
         <Card className="border-white/10 bg-black/40 backdrop-blur-md shadow-2xl text-white">
           <CardHeader className="space-y-1 text-center">
@@ -44,6 +53,15 @@ const Register = () => {
             <CardDescription className="text-zinc-400">
               Enter your information to get started
             </CardDescription>
+            {
+              
+              error && (
+                <div className="bg-red-500/10 border border-red-500/50 text-red-400 text-sm rounded-md p-3">
+                  {error}
+                </div>
+              )
+              
+              }
           </CardHeader>
           <form onSubmit={handleSubmit}>
             <CardContent className="space-y-4">
@@ -52,6 +70,8 @@ const Register = () => {
                 <Input
                   id="name"
                   placeholder="John Doe"
+                  value={fullName}
+                  onChange={(e) => setFullName(e.target.value)}
                   required
                   className="bg-white/5 border-white/10 text-white placeholder:text-zinc-500 focus-visible:ring-primary/50"
                 />
@@ -62,6 +82,8 @@ const Register = () => {
                   id="email"
                   type="email"
                   placeholder="m@example.com"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
                   required
                   className="bg-white/5 border-white/10 text-white placeholder:text-zinc-500 focus-visible:ring-primary/50"
                 />
@@ -72,6 +94,8 @@ const Register = () => {
                   <Input
                     id="password"
                     type={showPassword ? "text" : "password"}
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
                     required
                     className="bg-white/5 border-white/10 text-white placeholder:text-zinc-500 focus-visible:ring-primary/50 pr-10"
                   />

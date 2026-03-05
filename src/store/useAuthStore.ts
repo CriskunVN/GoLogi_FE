@@ -1,3 +1,4 @@
+import api from '@/lib/api';
 import { AuthState, User } from '@/types/store';
 import { create } from 'zustand';
 
@@ -8,12 +9,22 @@ export const useAuthStore = create<AuthState>((set) => ({
   isAuthenticated: false,
   isLoading: true,
 
-  login: (token: string, refreshToken: string, user: User) => {
-    localStorage.setItem('accessToken', token);
+  login: async (email: string , password: string) => {
+    const response = await api.post('/auth/login', { email, password });
+    const { accessToken, refreshToken, user } = response.data;
+    localStorage.setItem('accessToken', accessToken);
     localStorage.setItem('refreshToken', refreshToken);
     set({ user, isAuthenticated: true });
   }, 
 
+  register: async (fullName: string, email: string, password: string) => {
+    const response = await api.post('/auth/register', { fullName, email, password });
+    const { accessToken, refreshToken, user } = response.data;
+    localStorage.setItem('accessToken', accessToken);
+    localStorage.setItem('refreshToken', refreshToken);
+    set({ user, isAuthenticated: true });
+  },
+  
   logout: () => {
     localStorage.removeItem('accessToken');
     localStorage.removeItem('refreshToken');

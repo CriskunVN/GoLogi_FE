@@ -9,7 +9,8 @@ export interface AuthState {
   user: User | null;
   isAuthenticated: boolean;
   isLoading: boolean;
-  login: (token: string, refreshToken: string, user: User) => void;
+  login: (email: string, password: string) => void;
+  register:(fullName: string , email: string, password: string) => void;
   logout: () => void;
   checkAuth: () => void;
 }

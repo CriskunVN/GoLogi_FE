@@ -4,6 +4,7 @@ import {
   ArrowRightLeft,
   Settings,
   Plug,
+  LogOut
 } from "lucide-react";
 import { NavLink } from "./NavLink";
 import { useLocation } from "react-router-dom";
@@ -17,10 +18,14 @@ import {
   SidebarMenu,
   SidebarMenuButton,
   SidebarMenuItem,
+  SidebarFooter,
   SidebarHeader,
   useSidebar,
 } from "@/components/ui/sidebar";
 
+import { toast } from "sonner";
+
+import { useAuthStore } from "@/store/useAuthStore";
 const menuItems = [
   { title: "Dashboard", url: "/", icon: LayoutDashboard },
   { title: "Sản phẩm", url: "/products", icon: Package },
@@ -32,6 +37,8 @@ const menuItems = [
 export function AppSidebar() {
   const { open } = useSidebar();
   const location = useLocation();
+
+  const { logout } = useAuthStore();
 
   return (
     <Sidebar collapsible="icon" className="border-r border-sidebar-border">
@@ -81,6 +88,23 @@ export function AppSidebar() {
           </SidebarGroupContent>
         </SidebarGroup>
       </SidebarContent>
+      <SidebarFooter className="border-t border-sidebar-border p-2">
+        <SidebarMenu>
+          <SidebarMenuItem>
+            <SidebarMenuButton
+              onClick={() => {
+                logout();
+                toast.success("Đăng xuất thành công");
+              }}
+              className="flex items-center gap-3 rounded-lg text-sidebar-foreground/70 hover:text-red-400 hover:bg-red-500/10 transition-all duration-200 cursor-pointer"
+            >
+              <LogOut className="h-5 w-5" />
+              {open && <span className="font-medium">Đăng xuất</span>} 
+              
+            </SidebarMenuButton>
+          </SidebarMenuItem>
+        </SidebarMenu>
+      </SidebarFooter>
     </Sidebar>
   );
 }
